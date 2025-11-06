@@ -162,6 +162,15 @@ return [
       'contact' => 'お問い合わせ内容',
       'caution' => '注意事項',
       'content' => '本文',
+      'title' =>'件名',
+        'kana' => 'フリガナ',
+        'tel' => '電話番号',
+        'email' => 'メールアドレス',
+        'postcode' => '郵便番号',
+        'address' => '住所',
+        'birthday' => '誕生日',
+        'memo' => 'メモ',
+        'gender' => '性別',
     ],
 
 ];
