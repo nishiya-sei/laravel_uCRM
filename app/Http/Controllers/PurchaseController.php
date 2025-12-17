@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Http\Controllers;
+
+
+use Inertia\Inertia;
+use App\Models\Customer;
+use App\Models\Item;
+use App\Models\Purchase;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePurchaseRequest;
+use App\Http\Requests\UpdatePurchaseRequest;
+use Illuminate\Support\Facades\DB;
+
+class PurchaseController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        //
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        // $customers = Customer::select('id', 'name', 'kana')->get();
+        $items = Item::select('id', 'name', 'price')
+        ->where('is_selling', true)->get(); //whereメソッドで販売中のものだけを取得するようにできる。
+        
+        // Purchases/Createこのコンポーネントはこれから作る。
+        // renderをhoverするとpublic static function render($component, $props) { }このようにcomponetとpropsが渡せると記述が出てくる。
+        return Inertia::render('Purchases/Create',[
+
+            // 変数をVue側に渡したいので下記のようにするとdefinePropsを通ってvue側にわたる。
+            // 'customers' => $customers,
+            'items' => $items,
+        ]);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \App\Http\Requests\StorePurchaseRequest  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(StorePurchaseRequest $request)
+    {
+        // dd($request);
+    DB::beginTransaction();
+
+        try {
+            $purchase = Purchase::create([
+                'customer_id' =>  $request->customer_id,
+                'status' =>  $request->status,
+            ]);
+
+            foreach ($request->items as $item) {
+                $purchase->items()->attach($purchase->id, [
+                    'item_id' => $item['id'],
+                    'quantity' => $item['quantity'],
+                ]);
+            }
+
+            DB::commit();
+
+            return to_route('dashboard');
+        } catch (\Exception $e) {
+            DB::rollBack();
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Purchase  $purchase
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Purchase $purchase)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\Models\Purchase  $purchase
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(Purchase $purchase)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \App\Http\Requests\UpdatePurchaseRequest  $request
+     * @param  \App\Models\Purchase  $purchase
+     * @return \Illuminate\Http\Response
+     */
+    public function update(UpdatePurchaseRequest $request, Purchase $purchase)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\Purchase  $purchase
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Purchase $purchase)
+    {
+        //
+    }
+}
