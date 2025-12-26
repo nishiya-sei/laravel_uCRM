@@ -21,7 +21,7 @@ const form = reactive({
 
 
 const updateItem = id => {
-    console.log(form); // ← 送信前にデータを確認
+    // console.log(form); // ← 送信前にデータを確認
     Inertia.put(route('items.update',{item:id}), form);
 }
 </script>
@@ -40,7 +40,7 @@ const updateItem = id => {
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6 text-gray-900">
                         <section class="text-gray-600 body-font relative">
-                            <form @submit.prevent="updateItem(form)">
+                            <form @submit.prevent="updateItem(form.id)">
                                 <div class="container px-5 py-8 mx-auto">
 
                                     <div class="lg:w-1/2 md:w-2/3 mx-auto">
